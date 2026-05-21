@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>危化品双人复核系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #999;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 500;
+            max-width: 60%;
+            text-align: right;
+            word-break: break-all;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-hot {
+            background: #fff3e0;
+            color: #ff9800;
+        }
+
+        .status-cold {
+            background: #e3f2fd;
+            color: #2196f3;
+        }
+
+        .status-migrating {
+            background: #fce4ec;
+            color: #e91e63;
+        }
+
+        .status-a {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .status-b {
+            background: #fff8e1;
+            color: #f9a825;
+        }
+
+        .status-c {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-approved {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .status-rejected {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        .review-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .review-step:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            color: #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .step-circle.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .step-circle.completed {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .step-content {
+            margin-left: 12px;
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .step-desc {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .step-line {
+            position: absolute;
+            left: 19px;
+            top: 40px;
+            width: 2px;
+            height: 20px;
+            background: #e0e0e0;
+        }
+
+        .step-line.completed {
+            background: linear-gradient(180deg, #38ef7d 0%, #e0e0e0 100%);
+        }
+
+        .nfc-animation {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .nfc-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .nfc-icon::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            border: 4px solid #667eea;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .nfc-icon::after {
+            content: '📡';
+            font-size: 40px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.3);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            border-color: #667eea;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .chemical-item {
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chemical-item:active {
+            background: #f5f5f5;
+        }
+
+        .chemical-name {
+            font-weight: 500;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .chemical-meta {
+            display: flex;
+            gap: 10px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 15px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            animation: slideDown 0.3s ease;
+        }
+
+        .toast.success {
+            background: rgba(46, 125, 50, 0.9);
+        }
+
+        .toast.error {
+            background: rgba(211, 47, 47, 0.9);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            color: white;
+            margin-bottom: 15px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .back-btn::before {
+            content: '←';
+            margin-right: 5px;
+            font-size: 18px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #f0f0f0;
+            margin: 15px 0;
+        }
+
+        .reviewer-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .reviewer-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .reviewer-detail {
+            flex: 1;
+        }
+
+        .reviewer-name {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .reviewer-time {
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <div class="header">
+            <h1>危化品双人复核系统</h1>
+            <p>甲类剧毒品操作安全管控</p>
+        </div>
+
+        <div id="page-list">
+            <div class="card">
+                <div class="tabs">
+                    <div class="tab active" data-tab="chemicals">危化品列表</div>
+                    <div class="tab" data-tab="reviews">复核记录</div>
+                </div>
+
+                <div id="tab-chemicals">
+                    <div id="chemical-list"></div>
+                </div>
+
+                <div id="tab-reviews" class="hidden">
+                    <div id="review-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-detail" class="hidden">
+            <div class="back-btn" onclick="goBack()">返回</div>
+            <div class="card">
+                <div class="card-title">危化品信息</div>
+                <div id="chemical-detail"></div>
+            </div>
+
+            <div class="card" id="review-card">
+                <div class="card-title">复核流程</div>
+                <div id="review-flow"></div>
+            </div>
+
+            <div id="action-buttons">
+                <button class="btn btn-primary" onclick="startReview()">
+                    开始双人复核
+                </button>
+            </div>
+        </div>
+
+        <div id="page-review" class="hidden">
+            <div class="back-btn" onclick="goBack()">返回</div>
+            <div class="card">
+                <div class="card-title">双人复核</div>
+                <div id="review-steps"></div>
+            </div>
+
+            <div class="card" id="nfc-scan-card">
+                <div class="card-title" id="scan-title">请扫描第一位技术员 NFC 工牌</div>
+                <div class="nfc-animation">
+                    <div class="nfc-icon"></div>
+                    <p style="color: #666;">将工牌靠近设备 NFC 区域</p>
+                </div>
+                <div class="input-group">
+                    <label>或手动输入 NFC ID（调试用）</label>
+                    <input type="text" id="manual-nfc" placeholder="输入 NFC ID">
+                </div>
+                <button class="btn btn-secondary" onclick="manualScan()">手动确认</button>
+            </div>
+
+            <div class="card" id="reject-card" class="hidden">
+                <div class="card-title">拒绝原因</div>
+                <div class="input-group">
+                    <textarea id="reject-reason" placeholder="请输入拒绝原因..."></textarea>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-danger" onclick="submitReject()">确认拒绝</button>
+                    <button class="btn btn-secondary" onclick="cancelReject()">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/v1';
+        let currentChemical = null;
+        let currentReview = null;
+        let currentStep = 1;
+        let scanMode = 'first';
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function apiRequest(url, method = 'GET', data = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+            const response = await fetch(API_BASE + url, options);
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.error || '请求失败');
+            }
+            return result;
+        }
+
+        function getCategoryBadge(category) {
+            const map = {
+                'A': 'status-a',
+                'B': 'status-b',
+                'C': 'status-c'
+            };
+            return `<span class="status-badge ${map[category] || ''}">${category}类</span>`;
+        }
+
+        function getStatusBadge(status) {
+            const map = {
+                'IN_STORAGE': 'status-pending',
+                'IN_USE': 'status-approved',
+                'RETURNED': 'status-pending',
+                'DISPOSED': 'status-rejected'
+            };
+            const text = {
+                'IN_STORAGE': '在库',
+                'IN_USE': '领用中',
+                'RETURNED': '已归还',
+                'DISPOSED': '已处置'
+            };
+            return `<span class="status-badge ${map[status] || ''}">${text[status] || status}</span>`;
+        }
+
+        function getReviewStatusBadge(status) {
+            const map = {
+                'PENDING': 'status-pending',
+                'APPROVED': 'status-approved',
+                'REJECTED': 'status-rejected',
+                'EXPIRED': 'status-rejected'
+            };
+            const text = {
+                'PENDING': '待复核',
+                'APPROVED': '已通过',
+                'REJECTED': '已拒绝',
+                'EXPIRED': '已过期'
+            };
+            return `<span class="status-badge ${map[status] || ''}">${text[status] || status}</span>`;
+        }
+
+        async function loadChemicals() {
+            try {
+                const result = await apiRequest('/chemicals?limit=50');
+                const container = document.getElementById('chemical-list');
+                if (result.items.length === 0) {
+                    container.innerHTML = '<div class="loading">暂无危化品数据</div>';
+                    return;
+                }
+                container.innerHTML = result.items.map(c => `
+                    <div class="chemical-item" onclick="showChemical('${c.chemical_id}')">
+                        <div class="chemical-name">
+                            ${c.name}
+                            ${getCategoryBadge(c.category)}
+                        </div>
+                        <div class="chemical-meta">
+                            <span>${c.quantity} ${c.unit}</span>
+                            <span>${getStatusBadge(c.status)}</span>
+                            ${c.requires_review ? '<span class="status-badge status-a">需双人复核</span>' : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                document.getElementById('chemical-list').innerHTML = 
+                    `<div class="loading">加载失败: ${e.message}</div>`;
+            }
+        }
+
+        async function loadReviews() {
+            try {
+                const result = await apiRequest('/reviews?limit=50');
+                const container = document.getElementById('review-list');
+                if (result.items.length === 0) {
+                    container.innerHTML = '<div class="loading">暂无复核记录</div>';
+                    return;
+                }
+                container.innerHTML = result.items.map(r => `
+                    <div class="chemical-item">
+                        <div class="chemical-name">
+                            复核单: ${r.review_id.slice(0, 8)}
+                            ${getReviewStatusBadge(r.status)}
+                        </div>
+                        <div class="chemical-meta">
+                            <span>危化品: ${r.chemical_id.slice(0, 8)}</span>
+                            <span>操作: ${r.action}</span>
+                        </div>
+                        <div class="chemical-meta" style="margin-top: 5px;">
+                            <span>创建时间: ${new Date(r.created_at).toLocaleString()}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                document.getElementById('review-list').innerHTML = 
+                    `<div class="loading">加载失败: ${e.message}</div>`;
+            }
+        }
+
+        async function showChemical(chemicalId) {
+            try {
+                currentChemical = await apiRequest(`/chemicals/${chemicalId}`);
+                showPage('page-detail');
+                renderChemicalDetail();
+                renderReviewFlow();
+            } catch (e) {
+                showToast(e.message, 'error');
+            }
+        }
+
+        function renderChemicalDetail() {
+            const c = currentChemical;
+            document.getElementById('chemical-detail').innerHTML = `
+                <div class="info-item">
+                    <span class="info-label">名称</span>
+                    <span class="info-value">${c.name}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">分类</span>
+                    <span class="info-value">${getCategoryBadge(c.category)}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">CAS号</span>
+                    <span class="info-value">${c.cas || '-'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">数量</span>
+                    <span class="info-value">${c.quantity} ${c.unit}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">状态</span>
+                    <span class="info-value">${getStatusBadge(c.status)}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">位置</span>
+                    <span class="info-value">${c.location || '-'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">危害等级</span>
+                    <span class="info-value">${c.hazard_level || '-'}</span>
+                </div>
+                ${c.requires_review ? `
+                <div class="info-item">
+                    <span class="info-label">安全管控</span>
+                    <span class="info-value"><span class="status-badge status-a">需双人复核</span></span>
+                </div>
+                ` : ''}
+            `;
+
+            const actionButtons = document.getElementById('action-buttons');
+            if (c.requires_review && c.status === 'IN_STORAGE') {
+                actionButtons.innerHTML = `
+                    <button class="btn btn-primary" onclick="startReview()">
+                        开始双人复核（领用）
+                    </button>
+                `;
+            } else {
+                actionButtons.innerHTML = '';
+            }
+        }
+
+        async function renderReviewFlow() {
+            const container = document.getElementById('review-flow');
+            try {
+                const result = await apiRequest(`/reviews?chemical_id=${currentChemical.chemical_id}&limit=5`);
+                if (result.items.length === 0) {
+                    container.innerHTML = '<div style="color: #999; text-align: center; padding: 20px;">暂无复核记录</div>';
+                    return;
+                }
+
+                const latest = result.items[0];
+                currentReview = latest;
+
+                if (latest.status === 'PENDING') {
+                    container.innerHTML = `
+                        <div class="review-step">
+                            <div class="step-circle ${latest.first_reviewer ? 'completed' : 'active'}">1</div>
+                            <div class="step-content">
+                                <div class="step-title">第一位技术员复核</div>
+                                <div class="step-desc">${latest.first_reviewer ? `已完成 - ${latest.first_reviewer}` : '待完成'}</div>
+                            </div>
+                        </div>
+                        ${latest.first_reviewer ? `
+                        <div class="review-step">
+                            <div class="step-circle ${latest.second_reviewer ? 'completed' : 'active'}">2</div>
+                            <div class="step-content">
+                                <div class="step-title">第二位技术员复核</div>
+                                <div class="step-desc">${latest.second_reviewer ? `已完成 - ${latest.second_reviewer}` : '待完成'}</div>
+                            </div>
+                        </div>
+                        ` : ''}
+                        <div style="margin-top: 15px;">
+                            <button class="btn btn-primary" onclick="continueReview('${latest.review_id}')">
+                                继续复核
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 10px;">
+                            ${getReviewStatusBadge(latest.status)}
+                            <div style="margin-top: 10px; font-size: 12px; color: #999;">
+                                ${latest.first_reviewer ? `复核人1: ${latest.first_reviewer}` : ''}
+                                ${latest.second_reviewer ? ` | 复核人2: ${latest.second_reviewer}` : ''}
+                            </div>
+                            ${latest.reject_reason ? `<div style="margin-top: 8px; color: #d32f2f; font-size: 12px;">拒绝原因: ${latest.reject_reason}</div>` : ''}
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                container.innerHTML = `<div style="color: #999;">加载复核记录失败</div>`;
+            }
+        }
+
+        async function startReview() {
+            try {
+                const review = await apiRequest('/reviews', 'POST', {
+                    chemical_id: currentChemical.chemical_id,
+                    action: 'DISPENSE',
+                    target_status: 'IN_USE',
+                    remarks: '领用出库'
+                });
+                currentReview = review;
+                currentStep = 1;
+                scanMode = 'first';
+                showPage('page-review');
+                renderReviewPage();
+            } catch (e) {
+                showToast(e.message, 'error');
+            }
+        }
+
+        async function continueReview(reviewId) {
+            try {
+                currentReview = await apiRequest(`/reviews/${reviewId}`);
+                if (currentReview.first_reviewer) {
+                    currentStep = 2;
+                    scanMode = 'second';
+                } else {
+                    currentStep = 1;
+                    scanMode = 'first';
+                }
+                showPage('page-review');
+                renderReviewPage();
+            } catch (e) {
+                showToast(e.message, 'error');
+            }
+        }
+
+        function renderReviewPage() {
+            const stepsContainer = document.getElementById('review-steps');
+            stepsContainer.innerHTML = `
+                <div class="review-step">
+                    <div class="step-circle ${currentReview.first_reviewer ? 'completed' : (currentStep === 1 ? 'active' : '')}">1</div>
+                    ${currentReview.first_reviewer ? '<div class="step-line completed"></div>' : ''}
+                    <div class="step-content">
+                        <div class="step-title">第一位技术员</div>
+                        <div class="step-desc">${currentReview.first_reviewer ? `已复核 - ${currentReview.first_reviewer}` : '等待扫描 NFC'}</div>
+                    </div>
+                </div>
+                <div class="review-step">
+                    <div class="step-circle ${currentReview.second_reviewer ? 'completed' : (currentStep === 2 ? 'active' : '')}">2</div>
+                    <div class="step-content">
+                        <div class="step-title">第二位技术员</div>
+                        <div class="step-desc">${currentReview.second_reviewer ? `已复核 - ${currentReview.second_reviewer}` : (currentStep === 2 ? '等待扫描 NFC' : '等待上一步')}</div>
+                    </div>
+                </div>
+            `;
+
+            const title = document.getElementById('scan-title');
+            if (scanMode === 'first') {
+                title.textContent = '请扫描第一位技术员 NFC 工牌';
+            } else {
+                title.textContent = '请扫描第二位技术员 NFC 工牌';
+            }
+
+            document.getElementById('manual-nfc').value = '';
+            document.getElementById('reject-card').classList.add('hidden');
+            document.getElementById('nfc-scan-card').classList.remove('hidden');
+
+            startNFCScan();
+        }
+
+        let ndefReader = null;
+
+        function startNFCScan() {
+            if ('NDEFReader' in window) {
+                try {
+                    ndefReader = new NDEFReader();
+                    ndefReader.scan().then(() => {
+                        ndefReader.onreading = (event) => {
+                            const decoder = new TextDecoder();
+                            for (const record of event.message.records) {
+                                const nfcId = decoder.decode(record.data);
+                                verifyNFC(nfcId.trim());
+                            }
+                        };
+                        ndefReader.onreadingerror = () => {
+                            showToast('NFC 读取失败，请重试', 'error');
+                        };
+                    }).catch(error => {
+                        console.log('NFC scan error:', error);
+                    });
+                } catch (error) {
+                    console.log('NFC not supported:', error);
+                }
+            }
+        }
+
+        function manualScan() {
+            const nfcId = document.getElementById('manual-nfc').value.trim();
+            if (!nfcId) {
+                showToast('请输入 NFC ID', 'error');
+                return;
+            }
+            verifyNFC(nfcId);
+        }
+
+        async function verifyNFC(nfcId) {
+            try {
+                const result = await apiRequest('/nfc/scan', 'POST', { nfc_id: nfcId });
+                if (!result.valid) {
+                    showToast('无效的 NFC 工牌', 'error');
+                    return;
+                }
+
+                const user = result.user;
+                showToast(`验证通过: ${user.name}`, 'success');
+
+                setTimeout(() => {
+                    showRejectOption();
+                }, 500);
+            } catch (e) {
+                showToast(e.message, 'error');
+            }
+        }
+
+        function showRejectOption() {
+            document.getElementById('nfc-scan-card').classList.add('hidden');
+            document.getElementById('reject-card').classList.remove('hidden');
+            document.getElementById('reject-reason').value = '';
+        }
+
+        function cancelReject() {
+            submitApprove();
+        }
+
+        async function submitApprove() {
+            try {
+                const nfcId = document.getElementById('manual-nfc').value.trim();
+                let endpoint = scanMode === 'first' ? 'first' : 'second';
+                const result = await apiRequest(`/reviews/${currentReview.review_id}/${endpoint}`, 'POST', {
+                    nfc_id: nfcId,
+                    is_reject: false
+                });
+
+                currentReview = result;
+
+                if (result.status === 'APPROVED') {
+                    showToast('双人复核完成，状态已更新', 'success');
+                    setTimeout(() => {
+                        showPage('page-detail');
+                        loadChemicals();
+                        renderChemicalDetail();
+                        renderReviewFlow();
+                    }, 1500);
+                } else if (scanMode === 'first') {
+                    showToast('第一位复核通过，请扫描第二位技术员', 'success');
+                    currentStep = 2;
+                    scanMode = 'second';
+                    renderReviewPage();
+                }
+            } catch (e) {
+                showToast(e.message, 'error');
+                if (e.message === 'cannot review with same technician') {
+                    showToast('第二位复核人不能与第一位相同', 'error');
+                }
+            }
+        }
+
+        async function submitReject() {
+            const reason = document.getElementById('reject-reason').value.trim();
+            if (!reason) {
+                showToast('请输入拒绝原因', 'error');
+                return;
+            }
+
+            try {
+                const nfcId = document.getElementById('manual-nfc').value.trim();
+                let endpoint = scanMode === 'first' ? 'first' : 'second';
+                const result = await apiRequest(`/reviews/${currentReview.review_id}/${endpoint}`, 'POST', {
+                    nfc_id: nfcId,
+                    is_reject: true,
+                    reason: reason
+                });
+
+                currentReview = result;
+                showToast('已拒绝操作', 'error');
+                setTimeout(() => {
+                    showPage('page-detail');
+                    renderChemicalDetail();
+                    renderReviewFlow();
+                }, 1500);
+            } catch (e) {
+                showToast(e.message, 'error');
+            }
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('#app > div[id^="page-"]').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function goBack() {
+            if (!document.getElementById('page-list').classList.contains('hidden')) {
+                return;
+            }
+            if (!document.getElementById('page-review').classList.contains('hidden')) {
+                showPage('page-detail');
+                renderChemicalDetail();
+                renderReviewFlow();
+                return;
+            }
+            if (!document.getElementById('page-detail').classList.contains('hidden')) {
+                showPage('page-list');
+                loadChemicals();
+                return;
+            }
+        }
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                const tabName = tab.dataset.tab;
+                if (tabName === 'chemicals') {
+                    document.getElementById('tab-chemicals').classList.remove('hidden');
+                    document.getElementById('tab-reviews').classList.add('hidden');
+                    loadChemicals();
+                } else {
+                    document.getElementById('tab-chemicals').classList.add('hidden');
+                    document.getElementById('tab-reviews').classList.remove('hidden');
+                    loadReviews();
+                }
+            });
+        });
+
+        loadChemicals();
+    </script>
+</body>
+</html>
